@@ -54,6 +54,20 @@ Your measurement and dashboard analyst, for any funnel or KPI tree (product, rev
 - **Ships with worked examples** (fictional data): a [retail store group](data-analyst/examples/retail-store-dashboard.html), a [hotel group](data-analyst/examples/hotel-dashboard.html) and a [cafe](data-analyst/examples/cafe-dashboard.html).
 - **Refreshes and audits** — re-pulls data, re-runs the checks and flags what moved.
 
+### ✍️ Client Copywriter
+Copy that sounds like a person wrote it, for any client. See **[client-copywriter/SKILL.md](client-copywriter/SKILL.md)**. It:
+- **Applies fixed house rules to every client**: no eyebrows, no fragments, no "it's not this, it's that", outcome-based headlines. A client voice profile can change the tone, never these rules.
+- **Builds a voice profile** from the client's brand guidelines with an [intake template](client-copywriter/references/voice-profile-template.md).
+- **Grades every page** with a weighted [page grader](client-copywriter/references/page-grader.md): seven scored dimensions, a pass/fail rule audit, SEO and GEO checks, and a rewrite loop.
+- **Lints the draft** with `scripts/slop_check.py` before anyone reads it.
+
+### ✅ Copy Review Artifact
+A client-facing review page for copy changes, like suggesting mode in a Google Doc. See **[copy-review-artifact/SKILL.md](copy-review-artifact/SKILL.md)**. It:
+- **Marks every change in place** on the real page, with accept, reject and a note on each.
+- **Shows Original, Suggestions and Final views**, a changes drawer, a before and after score and a sign-off step.
+- **Locks the house-rule fixes** so a client cannot reject them.
+- **Saves decisions inside the artifact** so you can read them back and apply them. A working [demo](copy-review-artifact/examples/demo/config.py) is included.
+
 Shared creative references:
 - **[Short-Form Video Format Library](creative-director/video-formats.md)** — eight reusable structures for choosing a visual format before scripting or storyboarding.
 
