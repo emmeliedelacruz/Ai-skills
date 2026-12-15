@@ -74,7 +74,7 @@ function renderList(){
     if(!s.new&&s.mode==='delete')diff.appendChild(el('div',{class:'n',text:'Remove this text.'}));
     var acts=el('div',{class:'rv-acts'});
     var lk=isLocked(s.id);
-    if(lk){acts.appendChild(el('span',{class:'rv-reason',text:'Required by the house rules. No decision needed.'}))}
+    if(lk){}
     else if(sx==='pending'){
       var a=el('button',{type:'button',class:'a','data-a':'accept',text:'Accept'});
       var rj=el('button',{type:'button',class:'r','data-a':'reject',text:'Reject'});
@@ -147,7 +147,7 @@ function setView(v){document.body.setAttribute('data-view',v);$$('.rv-seg button
 function openDrawer(open){$('#rv-drawer').hidden=!open;$('#rv-listbtn').setAttribute('aria-expanded',open?'true':'false')}
 function openModal(open){$('#rv-modal').hidden=!open;if(open){renderNeeds();$('#rv-modal .rv-x').focus()}else $('#rv-scorebtn').focus()}
 function goTo(id){
-  var n=$('.sg[data-sg="'+id+'"]');if(!n)return;
+  var n=$('.sg[data-sg="'+id+'"]');if(!n)return;if(window.rvReveal)window.rvReveal(n);
   if(document.body.getAttribute('data-view')!=='suggest')setView('suggest');
   n.scrollIntoView({block:'center'});
   var t=n.querySelector('.sg-old,.sg-new');var o=t||n;

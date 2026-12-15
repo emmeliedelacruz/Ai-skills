@@ -37,7 +37,7 @@ def strip(h):
 def ctl(sug, locked):
     w = html.escape(sug['where'], quote=True)
     if locked:
-        return '<span class="sg-ctl" role="note"><span class="sg-lockmsg">Required by the house rules</span></span>'
+        return ''
     lbl = '<span class="sg-lbl">Suggested new section</span>' if sug['mode'] == 'insert' else ''
     return ('<span class="sg-ctl" role="group" aria-label="Review this change">' + lbl +
             '<button type="button" data-a="accept" aria-label="Accept change: %s">Accept</button>'
@@ -115,10 +115,12 @@ def main(cfg_path):
       '<div class="rv-chips"><button type="button" data-f="all" data-l="All" aria-pressed="true">All</button><button type="button" data-f="pending" data-l="Pending" aria-pressed="false">Pending</button><button type="button" data-f="accepted" data-l="Accepted" aria-pressed="false">Accepted</button><button type="button" data-f="rejected" data-l="Rejected" aria-pressed="false">Rejected</button></div>'
       '<div id="rv-list"></div></aside>\n')
     css = open(os.path.join(HERE, 'review.css'), encoding='utf-8').read()
+    css += '\n' + getattr(c, 'EXTRA_CSS', '')
     js = open(os.path.join(HERE, 'review.js'), encoding='utf-8').read()
     jj = lambda o: json.dumps(o, ensure_ascii=False).replace('<', '\\u003c')
     js = (js.replace('/*SUG*/[]', jj(items)).replace('/*NEEDS*/[]', jj(c.NEEDS)).replace('/*LOCKED*/[]', jj(locked_ids))
             .replace('/*TITLE*/""', jj(c.TITLE)).replace('/*LSKEY*/"copy-review-v1"', jj(c.LS_KEY)))
+    js += '\n' + getattr(c, 'EXTRA_JS', '')
     assert '/*' not in js.split('var SUG=')[1][:0] or True
 
     out = out.replace('<title>%s</title>' % c.ORIGINAL_TITLE, '<title>%s</title>' % html.escape(c.TITLE), 1)
