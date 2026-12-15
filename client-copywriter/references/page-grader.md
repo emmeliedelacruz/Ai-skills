@@ -74,6 +74,32 @@ GEO means writing so AI answer tools (ChatGPT, Google AI Overviews, Copilot, Per
 - **Keep key facts in text.** Not only in images, carousels, tabs or scripts.
 - **Flag for the client:** structured data (Organization, Service and FAQ markup), a consistent business profile across LinkedIn and other listings, and a Bing Webmaster Tools submission, since Bing feeds ChatGPT search and Copilot.
 
+### Deep SEO and GEO checks (run on the live page or the staged build)
+
+Score the two dimensions from evidence. Label each finding **Seen** (you checked it on the page or in the page code) or **Judged** (your reasoning from what you read). If you could not check something, say so in one line. Never invent traffic, rankings, backlinks or review counts.
+
+**Crawler's-eye check.** AI crawlers often do not run JavaScript, so a page that loads its copy with scripts can look empty to them.
+- Read the page with JavaScript off. If the headline, subhead or main body disappears, the page fails the GEO dimension until it is fixed.
+- Look for `application/ld+json` in the page code. Organization, Service and FAQPage markup in one `@graph` block is the target. Without page code access, mark it Judged and flag it for the client's web team.
+- Check `robots.txt` for blocks on AI crawlers, check that `/llms.txt` exists and returns plain text and not an HTML page, check the XML sitemap, and check that a canonical tag is set.
+- Check Search Console and Bing Webmaster Tools are connected. Bing feeds ChatGPT search and Copilot.
+
+**Extractable answer block.** Near the top of the page, one self-contained paragraph of 40 to 60 words that a model can lift whole: "[Company] is a [category] for [audience]. Based in [place], working [scope]. [One proof fact from the source]." It uses full sentences and names the company and the service exactly as the rest of the site does.
+
+**One entity statement.** The company description is identical in substance across the site, LinkedIn, directories and bios: same name, same claim, same numbers, same link. Flag any page that gives a different number or claim, because models cross-check and a contradiction costs the citation.
+
+**Question-shaped headings.** At least some H2s match questions in the words buyers type, and each answer opens with a one or two sentence answer before the detail.
+
+**Site-level pass (after the pages pass).**
+- Map each page to one main search intent and one keyword cluster. Flag two pages that compete for the same query.
+- Flag missing pages: a service, a process, a "who it is for", a pricing or how-pricing-works page, and a page for each question buyers ask before a call.
+- Check internal links join the service pages, the process page and the contact step with descriptive link text.
+- Check every page has its own title, description and H1.
+
+**Measure AI visibility, do not assume it.** The grader scores how ready the copy is. It does not claim the client appears in AI answers. If the team wants that number, run the buyer's real question in two AI answer tools with web search on, record who is recommended, which sources are cited and which follow-up searches the tool ran, and repeat monthly with the same prompts. Citations tell you which outside pages to pitch. Report progress on this ladder: (1) the page is live, marked up and indexed, (2) a first outside citation, (3) a first mention in an AI answer, (4) named in the answer for a narrow segment, (5) the default recommendation.
+
+**Ranking promises.** Results are judged over months. The copy never promises a ranking or a place in AI answers.
+
 When SEO and brand voice pull in different directions, brand voice wins in the copy and the keyword goes in the title tag, description, subhead and H2s.
 
 ## Step 3: Top three fixes
