@@ -1,0 +1,123 @@
+/* ===== Copy review layer ===== */
+:root{--rv-red-bg:#FBE3E0;--rv-red:#7A1A12;--rv-green-bg:#DDF3E4;--rv-green:#0F4D28;--rv-green-line:#1F8F4F}
+#rv-bar{position:sticky;top:0;z-index:1000;background:#fff;color:#1C2B30;border-bottom:1px solid rgba(28,43,48,.18);font:500 14px/1.3 'Geist',-apple-system,sans-serif;letter-spacing:0;text-transform:none}
+#rv-bar .rv-row{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#rv-bar .rv-title{font-weight:600;font-size:15px}
+#rv-bar .rv-prog{color:#3B4A50;font-weight:400}
+#rv-bar .rv-spacer{flex:1}
+.rv-seg{display:inline-flex;border:1px solid rgba(28,43,48,.25);border-radius:999px;overflow:hidden}
+.rv-seg button{font:500 13px 'Geist',sans-serif;padding:7px 14px;border:0;background:#fff;color:#1C2B30;cursor:pointer}
+.rv-seg button[aria-pressed="true"]{background:#1B6B72;color:#fff}
+.rv-btn{font:500 13px 'Geist',sans-serif;padding:8px 14px;border-radius:999px;border:1px solid rgba(28,43,48,.25);background:#fff;color:#1C2B30;cursor:pointer}
+.rv-btn:hover{border-color:#1B6B72;color:#1B6B72}
+.rv-btn.pri{background:#1C2B30;color:#fff;border-color:#1C2B30}
+.rv-btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.rv-btn.ok{background:#1F8F4F;border-color:#1F8F4F;color:#fff}
+.rv-meter{height:3px;background:rgba(28,43,48,.1)}
+.rv-meter i{display:block;height:100%;width:0;background:#1F8F4F;transition:width .2s}
+#rv-note{background:#FFF1A8;color:#3D3300;font:400 13px/1.4 'Geist',sans-serif;padding:8px 16px;text-align:center}
+#rv-note[hidden]{display:none}
+#rv-signed{background:#DDF3E4;color:#0F4D28;font:500 13px/1.4 'Geist',sans-serif;padding:8px 16px;text-align:center}
+#rv-signed[hidden]{display:none}
+
+/* tracked changes in the page */
+.sg-old,.sg-new{text-decoration:none}
+.sg-ctl{display:none;font:500 12px/1 'Geist',sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;vertical-align:middle;margin-left:8px}
+.sg-block>.sg-ctl{display:none;margin:6px 0 0}
+.sg-ctl button{font:600 12px/1 'Geist',sans-serif;padding:5px 10px;margin-right:4px;border-radius:999px;border:1px solid;cursor:pointer;letter-spacing:0;text-transform:none}
+.sg-ctl [data-a="accept"]{background:#1F8F4F;border-color:#1F8F4F;color:#fff}
+.sg-ctl [data-a="reject"]{background:#fff;border-color:#B42318;color:#B42318}
+.sg-ctl [data-a="reset"]{background:#fff;border-color:rgba(28,43,48,.4);color:#1C2B30;display:none}
+body[data-view="suggest"] .sg-ctl{display:inline-block}
+body[data-view="suggest"] .sg-block>.sg-ctl{display:block}
+body[data-view="suggest"] .sg:not([data-st="pending"])>.sg-ctl [data-a="accept"],
+body[data-view="suggest"] .sg:not([data-st="pending"])>.sg-ctl [data-a="reject"]{display:none}
+body[data-view="suggest"] .sg:not([data-st="pending"])>.sg-ctl [data-a="reset"]{display:inline-block}
+.sg-ctl .sg-state{font-weight:500;margin-right:6px;font-size:12px}
+.sg-stack>.sg-old,.sg-stack>.sg-new{display:block}
+.sg-stack>.sg-old{margin-bottom:6px}
+.sg-block>.sg-old,.sg-block>.sg-new{display:block}
+
+body[data-view="original"] .sg-new{display:none!important}
+body[data-view="original"] .sg-ctl{display:none!important}
+body[data-view="final"] .sg[data-st="pending"] .sg-old,
+body[data-view="final"] .sg[data-st="locked"] .sg-old,
+body[data-view="final"] .sg[data-st="accepted"] .sg-old{display:none!important}
+body[data-view="final"] .sg[data-st="rejected"] .sg-new{display:none!important}
+body[data-view="final"] .sg-ctl{display:none!important}
+body[data-view="suggest"] .sg[data-st="accepted"] .sg-old{display:none!important}
+body[data-view="suggest"] .sg[data-st="rejected"] .sg-new{display:none!important}
+
+body[data-view="suggest"] .sg[data-st="pending"]>.sg-old,body[data-view="suggest"] .sg[data-st="locked"]>.sg-old{background:var(--rv-red-bg);color:var(--rv-red)!important;text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:4px;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body[data-view="suggest"] .sg[data-st="pending"]>.sg-new,body[data-view="suggest"] .sg[data-st="locked"]>.sg-new{background:var(--rv-green-bg);color:var(--rv-green)!important;border-radius:4px;padding:0 3px;text-decoration:underline;text-decoration-color:var(--rv-green-line);text-decoration-thickness:1.5px;text-underline-offset:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body[data-view="suggest"] .sg[data-st="pending"]>.sg-old *,body[data-view="suggest"] .sg[data-st="locked"]>.sg-old *,
+body[data-view="suggest"] .sg[data-st="pending"]>.sg-new *,body[data-view="suggest"] .sg[data-st="locked"]>.sg-new *{color:inherit!important;text-decoration:inherit;background:none!important;box-shadow:none!important}
+body[data-view="suggest"] .sg[data-st="pending"]>.sg-old *{opacity:1!important}
+body[data-view="suggest"] .sg-block[data-st="pending"]>.sg-old,body[data-view="suggest"] .sg-block[data-st="locked"]>.sg-old,
+body[data-view="suggest"] .sg-block[data-st="pending"]>.sg-new,body[data-view="suggest"] .sg-block[data-st="locked"]>.sg-new{padding:8px 10px;border-radius:8px}
+body[data-view="suggest"] .sg[data-st="pending"]>.sg-new .faq summary::after{color:inherit}
+body[data-view="suggest"] .sg[data-st="accepted"]>.sg-new{box-shadow:0 2px 0 0 rgba(31,143,79,.55)}
+body[data-view="suggest"] .sg[data-st="rejected"]>.sg-old{box-shadow:0 2px 0 0 rgba(180,35,24,.45)}
+body[data-view="suggest"] .sg-insert[data-st="pending"]>.sg-new{outline:2px dashed var(--rv-green-line);outline-offset:-2px}
+body[data-view="suggest"] .sg-insert[data-st="pending"]>.sg-new *{background:none!important}
+body[data-view="suggest"] .sg-insert[data-st="pending"]>.sg-new{padding:0}
+body[data-view="suggest"] .sg-insert>.sg-ctl{padding:10px 16px;background:#fff}
+.sg-insert>.sg-ctl .sg-lbl{display:none}
+body[data-view="suggest"] .sg-insert>.sg-ctl .sg-lbl{display:inline;margin-right:10px;font-weight:600}
+
+/* review list drawer */
+#rv-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,94vw);z-index:1001;background:#fff;color:#1C2B30;box-shadow:-20px 0 50px -20px rgba(0,0,0,.35);display:flex;flex-direction:column;font:400 14px/1.45 'Geist',sans-serif;letter-spacing:0;text-transform:none}
+#rv-drawer[hidden]{display:none}
+.rv-dh{padding:14px 16px;border-bottom:1px solid rgba(28,43,48,.14);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rv-dh h2{font:600 16px 'Geist',sans-serif;letter-spacing:0;margin:0;flex:1;color:#1C2B30}
+.rv-x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#1C2B30;padding:4px 8px}
+.rv-bulk{padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(28,43,48,.1)}
+.rv-chips{padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(28,43,48,.1)}
+.rv-chips button{font:500 12.5px 'Geist',sans-serif;padding:5px 11px;border-radius:999px;border:1px solid rgba(28,43,48,.25);background:#fff;color:#1C2B30;cursor:pointer}
+.rv-chips button[aria-pressed="true"]{background:#1B6B72;border-color:#1B6B72;color:#fff}
+#rv-list{overflow:auto;padding:8px 16px 40px;flex:1}
+.rv-item{border:1px solid rgba(28,43,48,.14);border-radius:12px;padding:12px;margin:10px 0;background:#FBF8F1}
+.rv-item.flash{outline:3px solid #D4821A}
+.rv-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.rv-tag{font:600 11.5px 'Geist',sans-serif;padding:3px 8px;border-radius:6px;background:#D4EAEC;color:#144F54}
+.rv-where{font-weight:500;flex:1;min-width:120px}
+.rv-badge{font:600 11.5px 'Geist',sans-serif;padding:3px 8px;border-radius:999px}
+.rv-badge.pending{background:#EFEAE0;color:#3B4A50}
+.rv-badge.accepted{background:#DDF3E4;color:#0F4D28}
+.rv-badge.rejected{background:#FBE3E0;color:#7A1A12}
+.rv-reason{color:#3B4A50;margin:4px 0 8px;font-size:13.5px}
+.rv-diff{display:grid;gap:6px;margin-bottom:8px;font-size:13.5px}
+.rv-diff .o{background:#FBE3E0;color:#7A1A12;text-decoration:line-through;padding:6px 8px;border-radius:6px}
+.rv-diff .n{background:#DDF3E4;color:#0F4D28;padding:6px 8px;border-radius:6px}
+.rv-acts{display:flex;gap:6px;flex-wrap:wrap}
+.rv-acts button{font:600 12.5px 'Geist',sans-serif;padding:6px 12px;border-radius:999px;border:1px solid rgba(28,43,48,.3);background:#fff;color:#1C2B30;cursor:pointer}
+.rv-acts .a{background:#1F8F4F;border-color:#1F8F4F;color:#fff}
+.rv-acts .r{border-color:#B42318;color:#B42318}
+.rv-item textarea,.rv-need textarea{width:100%;margin-top:8px;font:400 13.5px/1.4 'Geist',sans-serif;padding:8px;border:1px solid rgba(28,43,48,.25);border-radius:8px;background:#fff;color:#1C2B30;resize:vertical;min-height:44px}
+.rv-by{margin-top:6px;font-size:12px;color:#5F6E74}
+
+/* scorecard modal */
+#rv-modal{position:fixed;inset:0;z-index:1100;background:rgba(20,30,34,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+#rv-modal[hidden]{display:none}
+.rv-card{background:#fff;color:#1C2B30;border-radius:18px;max-width:900px;width:100%;padding:26px 28px 34px;font:400 15px/1.5 'Geist',sans-serif;letter-spacing:0;text-transform:none}
+.rv-card h2{font:500 28px/1.15 'Geist',sans-serif;letter-spacing:-.02em;margin:0 0 6px;color:#1C2B30}
+.rv-card h3{font:600 16px 'Geist',sans-serif;letter-spacing:0;margin:26px 0 10px;color:#1C2B30}
+.rv-card p{margin:0 0 10px;color:#3B4A50}
+.rv-score{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0 6px}
+.rv-s{flex:1;min-width:200px;border:1px solid rgba(28,43,48,.18);border-radius:14px;padding:14px 16px}
+.rv-s b{display:block;font:500 40px/1 'Geist',sans-serif;letter-spacing:-.03em}
+.rv-s span{display:block;margin-top:6px;color:#3B4A50;font-size:13.5px}
+.rv-s.fail b{color:#B42318}.rv-s.pass b{color:#1F8F4F}
+.rv-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rv-tbl th,.rv-tbl td{text-align:left;padding:8px 8px;border-bottom:1px solid rgba(28,43,48,.12);vertical-align:top}
+.rv-tbl th{font-weight:600;font-size:12.5px;color:#5F6E74}
+.rv-tbl td.f{color:#B42318;font-weight:600}.rv-tbl td.p{color:#1F8F4F;font-weight:600}.rv-tbl td.w{color:#9A6200;font-weight:600}
+.rv-tw{overflow-x:auto}
+.rv-need{border-top:1px solid rgba(28,43,48,.12);padding:12px 0}
+.rv-need b{font-weight:600}
+
+@media (max-width:640px){#rv-bar{position:static}#rv-bar .rv-row{gap:8px}.rv-card{padding:20px 16px 26px}}
+@media print{#rv-bar,#rv-drawer,#rv-modal,.sg-ctl{display:none!important}}
+
+.sg-lockmsg{display:inline-block;font:600 12px/1 'Geist',sans-serif;letter-spacing:0;text-transform:none;padding:5px 10px;border-radius:999px;background:#1C2B30;color:#fff}
+.rv-badge.locked{background:#1C2B30;color:#fff}
