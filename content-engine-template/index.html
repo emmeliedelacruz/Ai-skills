@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Content Engine</title>
+<meta name="claude:search" content="A content pipeline manager: a kanban board of posts, carousels and videos moving through Drafting, Production, Approved and Scheduled. Each card carries its checklist, grader scores and your approval stops.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fff;color-scheme:light;--card:#fff;--ink:#1d1d1b;--mut:#74726b;--line:#e4e1d8;--you:#2563eb;--youbg:#e8f0ff;--chk:#a16207;--chkbg:#fef6d8;--ok:#15803d;--okbg:#e3f5e8;--bad:#be185d;--badbg:#fde7f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+header{padding:20px 24px 8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:20px;margin:0;flex:1}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:hover{opacity:.85}
+.need{margin:8px 24px;padding:12px 14px;background:var(--youbg);border-radius:10px;display:none}
+.need b{color:var(--you)}.need .it{display:inline-block;margin:6px 6px 0 0;padding:4px 10px;background:var(--card);border-radius:20px;cursor:pointer;border:1px solid var(--line)}
+.bar{padding:4px 24px;display:flex;gap:8px;flex-wrap:wrap}
+.bar select,.bar input{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:14px;padding:12px 24px 40px;overflow-x:auto}
+.col{background:#f5f5f3;border-radius:12px;padding:10px;min-height:200px}
+.col h2{font-size:13px;margin:2px 4px 10px;display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.card h3{font-size:14px;margin:0 0 6px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;background:var(--line);margin-right:4px}
+.tag.you{background:var(--youbg);color:var(--you)}.tag.chk{background:var(--chkbg);color:var(--chk)}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.prog{height:4px;background:var(--line);border-radius:3px;margin:8px 0 6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+.nx{font-size:12px;color:var(--mut)}
+.card.drag{opacity:.4}.col.over{outline:2px dashed var(--you)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:14px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+details.fd{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+details.fd summary{padding:8px 12px;cursor:pointer;font-weight:600;font-size:13px;display:flex;justify-content:space-between;list-style:none}
+details.fd summary::-webkit-details-marker{display:none}
+details.fd summary:after{content:"+";color:var(--mut)}details.fd[open] summary:after{content:"\2212"}
+details.fd summary span{font-weight:400;color:var(--mut);font-size:11px;margin-left:8px}
+details.fd textarea{border-radius:0 0 10px 10px;border:0;border-top:1px solid var(--line);min-height:110px;resize:vertical;background:var(--card)}
+.empty{color:var(--mut);font-size:12px;padding:8px 4px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(1040px,96vw);padding:20px;max-height:90vh}
+dialog::backdrop{background:#0006}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+dialog input,dialog select,dialog textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.step{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;margin:2px 0}
+.step.cur{background:var(--youbg)}.step input{width:auto;margin-top:3px}
+.step small{color:var(--mut);display:block}
+.ph{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:12px 0 2px}
+.acts{display:flex;gap:8px;justify-content:space-between;margin-top:16px}
+</style>
+</head>
+<body>
+<header><h1>Content Engine</h1><span id="sync" class="nx"></span><button class="p" id="add">+ New card</button></header>
+<div class="need" id="need"></div>
+<div class="bar"><select id="ft"></select><select id="fs"><option value="">All stops</option><option value="you">Needs me</option></select><input id="q" placeholder="Search"></div>
+<div class="board" id="board"></div>
+
+<dialog id="dlg"><form method="dialog" id="f" onsubmit="return false">
+<div class="two"><div><div class="top">
+<div class="row"><div style="flex:2"><label>Topic</label><input id="title"></div><div><label>Status</label><select id="status"></select></div><div><label>Type</label><select id="type"></select></div></div>
+<div class="row"><div><label>Source</label><select id="src"><option>Chat</option><option>Inspiration table</option></select></div>
+<div><label>Grader score</label><input id="score" type="number" min="0" max="10" step="0.5"></div>
+<div><label>CTA keyword?</label><select id="kw"><option value="0">No keyword</option><option value="1">Yes, auto-reply</option></select></div>
+<div style="flex:2"><label>Link (chat / card / Drive)</label><input id="link" placeholder="https://"></div></div>
+</div><div id="fields" style="margin-top:12px"></div></div><div><div class="ph" style="margin-top:0">Checklist</div><div id="steps"></div></div></div>
+<div class="acts"><button type="button" id="del">Delete</button><span><button type="button" id="cancel">Close</button> <button type="button" class="p" id="save">Save</button></span></div>
+</form></dialog>
+
+<script>
+const STAGES=["Drafting","Production","Approved","Scheduled","Published"];
+/* Edit TYPES to match the content you make. kind: text | carousel | video.
+   "voiceover: true" moves the voiceover recording to after storyboard approval. */
+const TYPES={
+ "LinkedIn post":{kind:"text"},
+ "Instagram caption":{kind:"text"},
+ "Blog post":{kind:"text"},
+ "Carousel":{kind:"carousel"},
+ "Talking-head reel":{kind:"video"},
+ "Faceless voiceover":{kind:"video",voiceover:true},
+ "Explainer video":{kind:"video"}
+};
+const S=(k,label,phase,kind,note)=>({k,label,phase,kind,note});
+function stepsFor(c){
+ const t=TYPES[c.type]||TYPES["LinkedIn post"],a=[];
+ a.push(S("topic",c.src==="Inspiration table"?"Pick topics from your inspiration sheet":"Generate post ideas","Drafting","skill"));
+ a.push(S("card","Card created with topic + link, status Drafting","Drafting","auto"));
+ a.push(S("outline","Outline added to card","Drafting","auto"));
+ a.push(S("outlineok","Review outline and choose post type","Drafting","you"));
+ if(t.kind==="text"){
+  a.push(S("write","Write the "+c.type,"Production","skill"));
+  a.push(S("grade","Scores 8 or more (rewrite until it passes)","Production","check"));
+  a.push(S("approve","Approve the post","Production","you"));
+ }else if(t.kind==="carousel"){
+  a.push(S("write","Carousel copy and slides","Production","skill"));
+  a.push(S("grade","Scores 8 or more (rewrites until it passes)","Production","check"));
+  a.push(S("approve","Approve the carousel copy","Production","you"));
+  a.push(S("design","Send approved copy to design (review comes later)","Production","auto"));
+ }else{
+  const vo=!!t.voiceover;
+  a.push(S("script","Write the script, status Production","Production","skill"));
+  a.push(S("scriptok","Review script output","Production","you"));
+  if(!vo)a.push(S("record","Record video / voiceover, add to Drive or chat","Production","auto"));
+  a.push(S("rough","Rough cut: remove flubs, dead space, filler","Production","skill"));
+  a.push(S("story","Edit reel and give storyboard","Production","skill"));
+  a.push(S("storyok","Approve storyboard","Production","you"));
+  if(vo)a.push(S("record","Record the voiceover, add to Drive or chat","Production","auto"));
+  a.push(S("render","Render the video from approved storyboard","Production","auto"));
+  a.push(S("vreview","Video review passes","Production","check"));
+  a.push(S("videoapprove","Approve the video","Production","you"));
+ }
+ a.push(S("status","Card status set to Approved","Approved","auto"));
+ a.push(S("caption","Write the caption and save it on the card","Approved","skill"));
+ a.push(S("cover","Make the cover","Approved","skill"));
+ if(c.kw==="1")a.push(S("reply","Set up the auto-reply (keyword CTA)","Approved","skill"));
+ a.push(S("buffer","Scheduled to Buffer, status Scheduled (never auto-published)","Approved","auto"));
+ return a;
+}
+/* Fields are the source of truth: a filled field counts as done even if the tick lags. */
+const stateOf=c=>{const st=stepsFor(c),t=TYPES[c.type]||{},f=c.f||{},d={...(c.done||{}),...(f.roughcut||(f.roughcutVideos||[]).length?{rough:true}:{}),...(t.voiceover&&(f.voiceovers||[]).length?{record:true}:{})},i=st.findIndex(s=>!d[s.k]);return{st,cur:c.published||i<0?null:st[i],stage:c.published?"Published":i<0?"Scheduled":st[i].phase,pct:Math.round(100*st.filter(s=>d[s.k]).length/st.length)}};
+const FIELDS=c=>{const k=(TYPES[c.type]||{}).kind,f=[["outline","Outline"]];
+ if(k==="text")f.push(["post","Post / blog draft"]);
+ if(k==="carousel")f.push(["carousel","Carousel copy and slides"],["design","Design notes / link"]);
+ if(k==="video")f.push(["roughcut","Rough cut (video files)"],["voiceover","Voiceover (audio files)"],["script","Script"],["storyboard","Storyboard"],["videolink","Video link (Drive)"]);
+ f.push(["caption","Caption"],["cover","Cover notes / link"]);
+ if(c.kw==="1")f.push(["reply","Auto-reply keyword and message"]);
+ f.push(["buffer","Buffer link"],["notes","Notes"]);return f};
+let cards=[],db=null,editing=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const LS="content-engine-cards";
+async function persist(c){
+ if(db){try{await db.doc("cards/"+c.id).set(c);return}catch(e){$("sync").textContent="Save failed"}}
+ localStorage.setItem(LS,JSON.stringify(cards));
+}
+function load(){
+ if(db){db.collection("cards").onSnapshot(s=>{cards=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{$("sync").textContent="Offline"});$("sync").textContent="Synced"}
+ else{try{cards=JSON.parse(localStorage.getItem(LS)||"[]")}catch{cards=[]};$("sync").textContent="Local only";render()}
+}
+function render(){
+ const ft=$("ft").value,fs=$("fs").value,q=$("q").value.toLowerCase();
+ const list=cards.map(c=>({c,s:stateOf(c)})).filter(({c,s})=>(!ft||c.type===ft)&&(!fs||s.cur?.kind==="you")&&(!q||(c.title||"").toLowerCase().includes(q)));
+ const need=cards.map(c=>({c,s:stateOf(c)})).filter(x=>x.s.cur?.kind==="you");
+ $("need").style.display=need.length?"block":"none";
+ $("need").innerHTML="<b>Your stops ("+need.length+")</b><br>"+need.map(x=>'<span class="it" data-id="'+esc(x.c.id)+'">'+esc(x.c.title||"Untitled")+": "+esc(x.s.cur.label)+"</span>").join("");
+ $("board").innerHTML=STAGES.map(g=>{const items=list.filter(x=>x.s.stage===g);
+  return '<div class="col" data-stage="'+g+'"><h2><span>'+g+"</span><span>"+items.length+"</span></h2>"+(items.map(({c,s})=>{
+   const cur=s.cur,k=cur?.kind;
+   return '<div class="card" draggable="true" data-id="'+esc(c.id)+'"><h3>'+esc(c.title||"Untitled")+'</h3><span class="tag">'+esc(c.type)+"</span>"+
+   (c.score!=null&&c.score!==""?'<span class="tag '+(c.score>=8?"ok":"bad")+'">'+esc(c.score)+"/10</span>":"")+
+   (k==="you"?'<span class="tag you">Your stop</span>':k==="check"?'<span class="tag chk">Auto check</span>':"")+
+   '<div class="prog"><i style="width:'+s.pct+'%"></i></div><div class="nx">'+(cur?esc(cur.label)+(cur.note?" · "+esc(cur.note):""):"Done")+"</div></div>"}).join("")||'<div class="empty">Nothing here</div>')+"</div>"}).join("");
+}
+function fillTypes(){$("status").innerHTML=STAGES.map(t=>"<option>"+t+"</option>").join("");const o=Object.keys(TYPES).map(t=>"<option>"+t+"</option>").join("");$("type").innerHTML=o;$("ft").innerHTML='<option value="">All types</option>'+o}
+function openCard(id){
+ const c=cards.find(x=>x.id===id)||{id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:"",type:"LinkedIn post",src:"Chat",kw:"0",done:{},isNew:true};
+ editing=JSON.parse(JSON.stringify(c));
+ for(const k of["title","type","src","kw","score","link"])$(k).value=editing[k]??"";
+ if(editing.notes&&!(editing.f||{}).notes){editing.f=editing.f||{};editing.f.notes=editing.notes}
+ $("del").style.display=editing.isNew?"none":"";
+ drawFields();drawSteps();$("dlg").showModal();
+}
+const filesOf=(f,list,legacy)=>{const a=[...((f||{})[list]||[])];if(legacy&&(f||{})[legacy]&&!a.some(x=>x.url===f[legacy]))a.unshift({name:f.roughcut||"Rough cut",url:f[legacy]});return a};
+function rcHTML(){const a=filesOf(editing.f,"roughcutVideos","roughcutVideo");return (a.length?a.map(x=>'<div class="nx" style="padding:6px 8px 0">'+esc(x.name)+'</div><video src="'+esc(x.url)+'" controls playsinline style="width:100%;max-height:300px;background:#000;border-radius:8px;margin:4px 0"></video>').join(""):'<div class="empty">No rough cut video yet</div>')+'<div style="padding:8px"><input type="file" accept="video/*" id="rcfile" multiple></div>'}
+function voHTML(){const a=filesOf(editing.f,"voiceovers");return (a.length?a.map(x=>'<div class="nx" style="padding:6px 8px 0">'+esc(x.name)+'</div><audio src="'+esc(x.url)+'" controls style="width:100%;margin:4px 0"></audio>').join(""):'<div class="empty">No voiceover yet</div>')+'<div style="padding:8px"><input type="file" accept="audio/*,video/*" id="vofile" multiple></div>'}
+function drawFields(){
+ editing.f=editing.f||{};
+ $("fields").innerHTML=FIELDS(editing).map(([k,l])=>{const v=editing.f[k]||"";
+  const sl=k==="roughcut"?rcHTML():k==="voiceover"?voHTML():k==="storyboard"?'<input data-f="storylink" id="storylink" placeholder="Storyboard link (https://…)" value="'+esc(editing.f.storylink||"")+'" style="border-radius:0;border:0;border-top:1px solid var(--line)">':"";
+  return '<details class="fd" '+(k==="storyboard"?'id="sbbox" ':"")+(v||(k==="storyboard"&&editing.f.storylink)?"open":"")+'><summary>'+esc(l)+(v?"<span>"+v.length+" chars</span>":"")+'</summary>'+sl+'<textarea data-f="'+k+'">'+esc(v)+"</textarea></details>"}).join("");
+ $("fields").insertAdjacentHTML("afterbegin",'<div style="display:flex;gap:8px;margin-bottom:10px">'+((TYPES[editing.type]||{}).kind==="video"?'<button type="button" id="sbopen" class="p">Open storyboard ↗</button>':"")+'<button type="button" id="chatopen" class="p">Open chat ↗</button></div>')}
+document.addEventListener("click",e=>{if(e.target.id!=="chatopen")return;readForm();const u=editing.link||"";
+ if(/^https:\/\//.test(u))window.open(u,"_blank","noopener");else $("link").focus()});
+document.addEventListener("click",e=>{if(e.target.id!=="sbopen")return;const u=(editing.f||{}).storylink||"";
+ if(/^https:\/\//.test(u)){window.open(u,"_blank","noopener")}else{const b=$("sbbox");b.open=true;$("storylink").focus()}});
+$("fields").addEventListener("input",e=>{const k=e.target.dataset.f;if(k){editing.f[k]=e.target.value}});
+function readForm(){for(const k of["title","type","src","kw","score","link"])editing[k]=k==="score"?($(k).value===""?null:Number($(k).value)):$(k).value}
+function drawSteps(){
+ const{st,cur,stage}=stateOf(editing);$("status").value=stage;let ph="",h="";
+ for(const s of st){if(s.phase!==ph){ph=s.phase;h+='<div class="ph">'+ph+"</div>"}
+  h+='<label class="step'+(s===cur?" cur":"")+'"><input type="checkbox" data-k="'+s.k+'"'+(editing.done?.[s.k]?" checked":"")+"><span>"+esc(s.label)+
+  (s.kind==="you"?' <span class="tag you">you</span>':s.kind==="check"?' <span class="tag chk">check</span>':"")+(s.note?"<small>"+esc(s.note)+"</small>":"")+"</span></label>"}
+ $("steps").innerHTML=h;
+}
+$("steps").onchange=e=>{const k=e.target.dataset.k;if(!k)return;editing.done=editing.done||{};editing.done[k]=e.target.checked;editing.published=false;drawSteps()};
+for(const k of["type","src","kw"])$(k).onchange=()=>{readForm();drawFields();drawSteps()};
+function setStage(c,stage){
+ const target=STAGES.indexOf(stage);c.done=c.done||{};
+ for(const s of stepsFor(c))c.done[s.k]=STAGES.indexOf(s.phase)<target||target>=3;
+ c.published=target===4}
+$("status").onchange=()=>{readForm();setStage(editing,$("status").value);drawSteps()};
+$("save").onclick=async()=>{readForm();const c=editing;delete c.isNew;const i=cards.findIndex(x=>x.id===c.id);if(i<0)cards.push(c);else cards[i]=c;await persist(c);render();$("dlg").close()};
+$("cancel").onclick=()=>$("dlg").close();
+$("del").onclick=async()=>{cards=cards.filter(x=>x.id!==editing.id);if(db)try{await db.doc("cards/"+editing.id).delete()}catch{}else localStorage.setItem(LS,JSON.stringify(cards));render();$("dlg").close()};
+document.addEventListener("change",async e=>{const id=e.target.id;if(id!=="rcfile"&&id!=="vofile")return;const files=[...e.target.files];if(!files.length)return;const rc=id==="rcfile",list=rc?"roughcutVideos":"voiceovers",st=$("sync");st.textContent="Uploading "+files.length+" file"+(files.length>1?"s":"")+"...";try{const assets=await claude.use("assets");if(!assets){st.textContent="Uploads unavailable";return}editing.f=editing.f||{};editing.f[list]=editing.f[list]||[];for(const file of files){const r=await assets.upload(file);editing.f[list].push({name:file.name,url:r.url});if(rc)editing.f.roughcut=(editing.f.roughcut?editing.f.roughcut+", ":"")+file.name}drawFields();drawSteps();st.textContent=(rc?"Rough cuts":"Voiceovers")+" uploaded, click Save"}catch(err){st.textContent="Upload failed"}});
+$("add").onclick=()=>openCard();
+document.addEventListener("click",e=>{const el=e.target.closest("[data-id]");if(el&&!$("dlg").open)openCard(el.dataset.id)});
+for(const id of["ft","fs","q"])$(id).oninput=render;
+let dragId=null;
+const B=$("board");
+B.addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;dragId=c.dataset.id;c.classList.add("drag");e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"});
+B.addEventListener("dragend",()=>{dragId=null;render()});
+B.addEventListener("dragover",e=>{const col=e.target.closest(".col");if(!col||!dragId)return;e.preventDefault();B.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
+B.addEventListener("drop",async e=>{const col=e.target.closest(".col");if(!col||!dragId)return;e.preventDefault();
+ const c=cards.find(x=>x.id===dragId);dragId=null;if(!c)return;
+ setStage(c,col.dataset.stage);
+ await persist(c);render()});
+fillTypes();
+(async()=>{try{db=await claude.use("db")}catch{db=null}load()})();
+</script>
+</body>
+</html>

@@ -101,3 +101,6 @@ don't hard-code a company) so they stay reusable for everyone.
 ## License
 
 MIT — see `LICENSE`.
+
+### 📋 Content Engine (template)
+A ready-to-publish kanban board for running posts, carousels and videos through approval stops. Board only, no skills attached. See **[content-engine-template/README.md](content-engine-template/README.md)**.
