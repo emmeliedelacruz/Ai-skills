@@ -19,6 +19,9 @@ Checks frontmatter, links, changelogs and the README index. See **[skill-library
 
 To use either in another repo, copy `chief-of-ai-staff/` and `skill-library-check/` into its `.claude/skills/` folder.
 
+### 🤖 AI Employee Setup
+Sets up AI employees for any business or client and draws the AI agent org chart and nightly routine flow. See **[ai-employee-setup/SKILL.md](ai-employee-setup/SKILL.md)**.
+
 ### 🧭 Growth Marketing Manager
 See **[growth-marketing-manager/SKILL.md](growth-marketing-manager/SKILL.md)**.
 
