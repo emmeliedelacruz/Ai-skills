@@ -1,0 +1,12 @@
+{
+  "owner": "role or first name",
+  "report_style": "plain English, tables, answer first",
+  "repos": ["your-org/your-repo"],
+  "off_limits": [],
+  "ship": "pull_request",
+  "approval_required_for": ["spend money", "send messages", "publish"],
+  "dashboards": [],
+  "require_changelog": false,
+  "require_readme_listing": true,
+  "max_skill_lines": 500
+}

@@ -8,7 +8,20 @@ your business, then gets to work.
 
 ## The skills
 
+### 🧰 Chief of AI Staff
+Keeps any skills repo working. See **[chief-of-ai-staff/SKILL.md](chief-of-ai-staff/SKILL.md)**. It:
+- **Asks about your business once** and saves it to `.ai-staff.json`.
+- **Runs evals** to catch skills that broke.
+- **Audits** for duplicate work and wasted time, tokens or money.
+
+### ✅ Skill Library Check
+Checks frontmatter, links, changelogs and the README index. See **[skill-library-check/SKILL.md](skill-library-check/SKILL.md)**.
+
+To use either in another repo, copy `chief-of-ai-staff/` and `skill-library-check/` into its `.claude/skills/` folder.
+
 ### 🧭 Growth Marketing Manager
+See **[growth-marketing-manager/SKILL.md](growth-marketing-manager/SKILL.md)**.
+
 Your analyst and operator. Five modes in one skill:
 - **Daily Brief** — a high-signal competitive & industry digest for your team channel.
 - **Paid Monitor** — a weekly, honest read on paid performance (with blended CAC as
