@@ -1,72 +1,90 @@
 ---
 name: ai-employee-setup
-description: Set up AI employees for any business or client and produce their three diagrams: an AI agent org chart, a nightly agent routine flow and a routines chart that shows every scheduled routine on one timeline. Use when onboarding a client to AI staff, mapping skills to agent roles, wiring a nightly routine, or when someone says "set up AI employees", "make the agent org chart" or "draw the routine".
+description: Set up AI employees for any business and produce three diagrams: an AI agent org chart, a nightly routine flow and a routines chart. Use when someone says "set up AI employees", "map my skills to agent roles", "wire a nightly routine", "make the agent org chart" or "draw my routines".
 ---
 
 # AI employee setup
 
-Repeats the process used to set up F28's own AI staff, written to work for any business. Output: named AI employees, each owning skills and routines, a nightly routine that runs their assigned tasks, and three diagrams the client can read in one minute. Finished examples from F28 are in `examples/` (`f28-org-chart-final.png`, `f28-nightly-routine-final.png`). Use them for layout only; build each client's from their own skills.
+This skill works for any business, any task system and any AI tool. It is one self-contained file. It needs no repo, no folder of examples and no other skill. Everything it refers to is written below.
+
+Output: a short list of named AI employees, each owning a set of skills and routines, a nightly routine with safe rules, a guardrails list, and three diagrams a business owner can read in one minute.
+
+## Before you start
+
+Ask the person three things. Do not guess.
+
+1. Which AI tool do they use: Claude, ChatGPT or something else?
+2. Where do their tasks live (a task app, spreadsheet, database, notes or nowhere yet)?
+3. Where will the results be saved? A Google Drive folder, a document, a repo or a local folder all work. If they say "just this file", save everything next to it in the same Drive folder.
 
 ## Steps
 
-1. **Inventory.** List every skill, scheduled routine and recurring job the business has or needs. For each, note the owner today, the schedule (with time zone) and the system it touches. Never put client names, pay details or personal contact data in the diagrams or the skill.
-   - **Skills:** read the schedule or trigger written in each skill file in the library, and any skills installed in the client's LLM account.
-   - **Saved routines:** check whichever LLM the client uses and list every routine saved to the account. In Claude, check scheduled tasks, routines and triggers. In ChatGPT, check Tasks and scheduled actions, and any custom GPT or project that runs on a schedule. If the account cannot be reached, ask the client to read the list from the account settings and paste it in.
-   - **Reconcile:** match each saved routine to a skill. Flag routines with no skill, skills that claim a schedule but have no saved routine, and any time or day that is not set. Record each one as time set, time not set, or on demand. Use this list for Diagram 3.
-2. **Group into jobs.** Cluster by the work, not the tool. Typical groups: run the business, win and grow clients, build and check. Keep each group to one sentence.
-3. **Define agents.** One AI employee per job, named like a role (Systems Agent, Sales Agent, Social Media Manager, Video Producer, Funnel Builder, QA Engineer, App Builder). Each gets a one-line purpose and a list of skills. A skill belongs to one agent, except shared checks such as skill-library-check. Add one manager role, the Chief of AI Staff, that owns the routines and the `chief-of-ai-staff` and `skill-library-check` skills. Mark ownership as a draft until the client approves it.
-4. **Create the agents as people in the task system.** In the client's task system (Bubble, Airtable, Asana or similar), each agent is a team member flagged as an AI agent so tasks can be assigned to it. Check live field names first, do a dry run before writing, and read each record back.
-5. **Wire the nightly routine.** Create a scheduled routine for the client (F28's `f28-nightly-agent-routine` is the model). Rules that must stay: run a skill only for AI agent assignees, dry run before writing, never change assignee, set "needs review" only after work is done and a comment is added, skip and comment when a task is unclear or has no skill, post a morning summary.
-6. **Set guardrails.** In the repo config (for example `.ai-staff.json`), list what needs approval (spending, sending messages, publishing, writing to client systems) and what is off limits.
-7. **Draw the org chart** (see Diagram 1).
-8. **Draw the nightly routine flow** (see Diagram 2).
-9. **Draw the routines chart** (see Diagram 3).
-10. **Dry run with one client**, check the morning summary, fix, then roll out to others.
-11. **Save and check.** Commit diagrams and skills, run `skill-library-check`, then `chief-of-ai-staff`.
+1. **Inventory.** List every skill, scheduled routine and recurring job the business has or wants. For each one, write the owner today, the schedule with time zone, and the system it touches. Never put client names, pay details or personal contact data in the diagrams or the saved files.
+   - **Skills:** read whichever of these exists. A Drive folder or document of skills, a repo of skills, or the skills installed in the AI tool. If none exist, list the repeating jobs the person describes and treat each as a future skill.
+   - **Saved routines:** open the AI tool account and list every routine saved to it. In Claude, check scheduled tasks, routines and triggers. In ChatGPT, check Tasks, scheduled actions and any custom GPT or project that runs on a schedule. If the account cannot be reached from here, ask the person to copy the list from their account settings and paste it in.
+   - **Reconcile:** match each saved routine to a skill. Flag routines with no skill, skills that mention a schedule but have no saved routine, and any routine with no time or day. Mark each item as time set, time not set or on demand. Diagram 3 uses this list.
+2. **Group into jobs.** Cluster by the work, not the tool. Typical groups are run the business, win and keep customers, make things, and check quality. Describe each group in one sentence.
+3. **Define the agents.** Create one AI employee per job and name each like a role, such as Operations Agent, Sales Agent, Marketing Agent, Content Producer, Support Agent or Quality Checker. Give each a one-line purpose and a list of skills. A skill belongs to one agent, except shared checks. Add one manager role, the AI Staff Manager, who owns the routines and the checks that keep skills current and working. Mark ownership as a draft until the person approves it.
+4. **Create the agents in the task system.** If the business has a task system, add each agent as a team member flagged as an AI agent so tasks can be assigned to it. Check the real field names first, do a dry run before writing, and read each record back. If there is no task system, use a simple table with the columns Task, Assigned to, Skill, Status and Notes.
+5. **Wire the nightly routine.** Create one scheduled routine in the AI tool. These rules always stay:
+   - Run a skill only for tasks assigned to an AI agent.
+   - Do a dry run before writing anything.
+   - Never change who a task is assigned to.
+   - Set the status to needs review only after the work is done and a comment explains what changed.
+   - If a task is unclear or has no matching skill, skip it, comment why and keep its status.
+   - Post a morning summary of what ran, what was skipped and what needs review.
+6. **Set guardrails.** Write a short list in the person's own document. Include what needs approval first (spending money, sending messages, publishing, writing to a customer's system) and what is off limits.
+7. **Draw the org chart** (Diagram 1).
+8. **Draw the nightly routine flow** (Diagram 2).
+9. **Draw the routines chart** (Diagram 3).
+10. **Dry run** with one real task, read the morning summary, fix what is wrong, then roll out to the rest.
+11. **Save and check.** Save the diagrams and the agent list where the person chose. Confirm every skill named in a diagram exists in their skill list. If they use a skill audit tool, run it after any change.
+
+## How to draw
+
+Use whatever the tool can produce, in this order: an HTML or SVG page the person can open, a slide, an image, then a plain table with the same boxes and labels. Keep a PNG or PDF copy if the tool can export one. Check that no text is clipped at full size.
+
+Style for all three: off-white background, one accent color, plain sans-serif, plain words, no em dashes, no emojis.
 
 ## Diagram 1: AI agent org chart
 
-- Title, then one line of context (data date, number of agents, "ownership is a draft").
-- Top: Chief of AI Staff box in the accent color, with its routines and skills.
-- Below: one card per agent, with a tinted header (role and one-line purpose) and a white body listing "Skill: name" lines.
-- Optional richer variant: group agents into numbered lanes (run, grow, build), add icons for agent, Claude skill, routine, and the system of record, and show Done, Active and To do counts from live task data.
-- Off-white background, one accent color, plain sans-serif. Every skill name must exist in the library.
+- Title, then one line of context: date, number of agents and "ownership is a draft".
+- Top: the AI Staff Manager box in the accent color, with its routines and skills.
+- Below: one card per agent. Each card has a tinted header with the role and a one-line purpose, and a white body with one "Skill: name" line per skill.
+- Optional richer version: group agents into numbered lanes, add small icons for agent, skill, routine and task system, and show Done, Active and To do counts if live task data exists.
+- Every skill name must exist in the person's skill list.
 
-## Diagram 2: Nightly agent routine flow
+## Diagram 2: Nightly routine flow
 
-Three lanes, left to right inside each lane:
+Three lanes. Boxes are numbered and read left to right inside each lane. Each box has a one-line subtitle, each lane has a colored left edge, and the skip path is a dashed arrow.
 
-1. Client projects (daily): work done that day, nightly write logs it into the task system.
-2. Nightly agent routine (time and zone): read assignments, check assignee is an AI agent, does a skill exist and is the task clear, run skill with dry run first. "No" at the skill check goes to a Skip path: comment why, keep status.
-3. Output and completion: write deliverable (Doc, Sheet or workspace), comment on task what changed, set needs review with the assignee staying the agent.
+1. **Work during the day.** What people did and what was assigned. The nightly run records it in the task system.
+2. **Nightly routine (time and time zone).** Read assignments, check the assignee is an AI agent, check a skill exists and the task is clear, then run the skill as a dry run first. If a check says no, take the skip path: comment why and keep the status.
+3. **Output and completion.** Write the deliverable (a document, sheet or folder), comment on the task with what changed, and set needs review while the assignee stays the agent. End with the morning summary.
 
-Numbered boxes with a one-line subtitle, colored left edges per lane, a dashed arrow for the skip path.
+Rename lane labels and boxes to match the person's own task system and tools.
 
 ## Diagram 3: Routines chart
 
-Built from the Step 1 inventory of skills and saved account routines, so it shows what actually runs.
+Built from the Step 1 inventory of skills and saved account routines, so it shows what really runs.
 
-- Title "[Business] routines: how they run together", then one line: time zone, "times are taken from each skill and saved routine", "owners are a draft", and a note that grey dashed means time not set.
-- **Every night, in order:** a timeline across the night with hour labels and light vertical gridlines. One row per routine, with the owning agent name on the left, a dot at the run time and the label and time beside it. Routines with no time set sit in a grey dashed bar across the row. Routines with no agent yet show "Not assigned yet".
+- Title "[Business] routines: how they run together". Under it, one line with the time zone, "times are taken from each skill and saved routine", "owners are a draft" and "grey dashed means time not set".
+- **Every night, in order:** a timeline across the night with hour labels and light vertical gridlines. One row per routine, with the owning agent on the left, a dot at the run time and the routine name and time beside it. A routine with no time set sits in a grey dashed bar across its row. A routine with no agent yet shows "Not assigned yet".
 - One line under the timeline stating which routines feed which, because order matters.
-- **Once a week:** seven day cards, Mon to Sun, with a tinted header and the weekly routines listed in each, with times. Leave an empty day empty.
-- Footer: what runs on demand, what the nightly routine does in one sentence, and which skills stay with human staff.
-- Off-white background, one accent color for the dots, plain sans-serif, same style as Diagrams 1 and 2.
-- The example PNG is kept out of this public repo because it names a client. Build each client's chart from their own inventory.
+- **Once a week:** seven day cards from Monday to Sunday, each with a tinted header and the weekly routines for that day with times. Leave an empty day empty.
+- Footer: what runs on demand, what the nightly routine does in one sentence, and which skills stay with people.
 
 ## Rules for the diagrams
 
-- Build as SVG, export PNG, keep both. Check text does not clip at full size.
-- Use plain words. No em dashes, no emojis.
-- Update the diagram when an agent, skill or routine changes.
-- This repo is public: no client names, client sync names or live task counts in diagrams saved here.
+- Update a diagram whenever an agent, skill or routine changes.
+- Keep client names, sync meeting names and live task counts out of any diagram that will be shared outside the business.
 
-## Client checklist
+## Checklist
 
 - [ ] Skills and routines inventoried
-- [ ] Agents and ownership approved by the client
-- [ ] Agents created in the task system
+- [ ] Saved AI account routines reconciled with skills
+- [ ] Agents and ownership approved by the person
+- [ ] Agents created in the task system or table
 - [ ] Nightly routine installed, dry run passed
 - [ ] Guardrails and approvals recorded
-- [ ] Skills and saved LLM account routines reconciled
-- [ ] All three diagrams saved and shared with the client
+- [ ] All three diagrams saved where the person chose and shared with them
