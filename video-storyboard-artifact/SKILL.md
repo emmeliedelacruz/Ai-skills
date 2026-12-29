@@ -6,6 +6,7 @@ description: Build and run an editable storyboard artifact that locks a video's 
 # video-storyboard-artifact
 
 **Changelog**
+- 2026-12-29: now the only copy; other repos point here. Added the artifact skills and the current data-read tool.
 - 2026-10-23 v3: added to this repo and wired into `demand-gen-video-editor` as the pre-render feedback gate. Genericized (user, not a named person).
 - 2026-10-23 v2: made format-agnostic. Platform numbers moved into "Format profiles".
 - 2026-10-23 v1 draft: first version, built from a reel storyboard (v8 to v10).
@@ -28,10 +29,10 @@ How the artifact works:
 1. Pick the format profile (below). If none fits, create one first.
 2. Build scene data from the timeline: id, time, spoken text, layout badge, what, motion, note, mockup images (base64 JPEG, about 360 wide, same aspect as the video).
 3. Render mockups with the real renderer, one frame per scene (two for state changes). Check the contact sheet before publishing.
-4. Build the page: self-contained HTML, scene data embedded, light and dark theme tokens, `viewport-fit=cover`. Add a "What to check first" box listing open decisions and the defaults you applied.
+4. Build the page: self-contained HTML, scene data embedded, light and dark theme tokens, `viewport-fit=cover`. Add a "What to check first" box listing open decisions and the defaults you applied. Load the `artifact-design` and `artifact-capabilities` skills before writing it.
 5. Publish with `capabilities: {db: {}}`. Republish to the same URL for each version (omitting `capabilities` keeps it). Put the version in the title.
 6. Version the notes: per-version `localStorage` key (`sb-<project>-vN`) and db doc (`notes/vN`). Scene numbers change between versions, so never reuse a doc.
-7. Read notes yourself: `Artifact read_db`, `collection: notes`, `doc_id: vN`. Keys: `s<scene number>` (text), `s<scene number>st` (status), `g` (global). Also check `comments`. Do NOT ask for a paste.
+7. Read notes yourself: `ArtifactData` (read the `get` action): `collection: notes`, `doc_id: vN`. Keys: `s<scene number>` (text), `s<scene number>st` (status), `g` (global). Also check `comments`. Do NOT ask for a paste.
 8. Map notes to scenes by that version's scene numbers. Apply every note. Unflagged scenes stay as they are, and say so on the page. Ambiguous note: apply the best reading and list it under "What to check first".
 9. Publish the next version showing the user's original note on each changed scene. Repeat until the user says to render.
 10. Render only on "render". Deliver with `present_files`.
@@ -40,6 +41,7 @@ How the artifact works:
 
 A profile is the platform-specific part. Each one lists: aspect and size, no-go areas, content zones, caption position and size, layout badges used, and the guide boxes the page draws.
 
+- **Format names:** badge scenes with names from [video formats](../creative-director/video-formats.md).
 - **Instagram Reel (9:16, 720x1280):** numbers and layout badges live in `talking-head-reel-editor` (not in this repo). Use them for the guides; if that skill is unavailable, confirm the numbers with the user and save a profile.
 - **Other formats (TikTok, Shorts, YouTube, LinkedIn, paid social):** do not guess numbers. Confirm the platform's current safe areas, or measure from a test upload, then save a profile.
 - **16:9 YouTube or motion graphics with no face:** no platform overlay to dodge. Use a title-safe margin (about 5 percent), badge scenes by type (title, UI recreation, product shot, end card), and skip the face-clearance guides.

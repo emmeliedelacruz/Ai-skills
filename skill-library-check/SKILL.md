@@ -23,6 +23,8 @@ description: >
 - Every skill is named in `README.md`.
 - `CHANGELOG.md` sits beside each skill (warning unless required).
 - `SKILL.md` stays under 500 lines (warning).
+- With `require_symlinks`, every skill is linked from `.claude/skills/`.
+- With `inline_changelog`, a changelog inside `SKILL.md` is accepted.
 
 Change the last three in `.ai-staff.json` at the repo root: `require_readme_listing`, `require_changelog`,
 `max_skill_lines`.

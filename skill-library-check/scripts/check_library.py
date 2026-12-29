@@ -48,9 +48,14 @@ for skill in skills:
             if "://" not in link and "<" not in link and not (doc.parent / link).is_file() and not (folder / link).is_file():
                 bad.append(f"broken link in {doc.relative_to(folder)}: {link}")
 
-    if not (folder / "CHANGELOG.md").is_file():
+    if cfg.get("require_symlinks"):
+        link = root / ".claude" / "skills" / folder.name
+        if ".claude" not in folder.parts and not (link.is_symlink() and link.resolve() == folder.resolve()):
+            bad.append("not symlinked into .claude/skills")
+
+    if not (folder / "CHANGELOG.md").is_file() and not cfg.get("inline_changelog"):
         (bad if cfg.get("require_changelog") else warn).append("no CHANGELOG.md")
-    elif re.search(r"^#+\s*changelog\s*$", text, re.I | re.M):
+    elif not cfg.get("inline_changelog") and re.search(r"^#+\s*changelog\s*$", text, re.I | re.M):
         warn.append("changelog also inside SKILL.md")
     if cfg.get("require_readme_listing", True) and folder.name not in readme:
         bad.append("not listed in README.md")
