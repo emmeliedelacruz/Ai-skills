@@ -120,3 +120,8 @@ MIT — see `LICENSE`.
 
 ### 📋 Content Engine (template)
 A ready-to-publish kanban board for running posts, carousels and videos through approval stops. Board only, no skills attached. See **[content-engine-template/README.md](content-engine-template/README.md)**.
+
+## Weekly reporting
+
+- [weekly-growth-brief](weekly-growth-brief/SKILL.md): weekly news, platform and competitor brief.
+- [campaign-group-monitor](campaign-group-monitor/SKILL.md): weekly paid campaign group status.
